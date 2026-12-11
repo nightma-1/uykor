@@ -288,3 +288,18 @@ export async function importShaxmatka(complexId: string, mode: 'build' | 'update
   refresh();
   return { ok: true, blocks: blockNames.length, apartments: total, skipped: 0 };
 }
+
+/** Tanlangan xonadonlar narxini foizga o'zgartirish (masalan +3%). 10 000 so'mgacha yaxlitlanadi. */
+export async function scalePrices(ids: string[], pct: number): Promise<Res<{ count: number }>> {
+  const sb = await client();
+  if (!sb) return { ok: false, error: 'Kirish kerak' };
+  const list = ids.filter(uuid).slice(0, 2000);
+  const p = Number(pct);
+  if (!list.length) return { ok: false, error: "Xonadon tanlanmagan" };
+  if (!Number.isFinite(p) || p === 0 || Math.abs(p) > 50) return { ok: false, error: "Foizni -50 dan 50 gacha yozing" };
+  const { data, error } = await sb.rpc('scale_apartment_prices', { ids: list, pct: p });
+  if (error) return { ok: false, error: error.message };
+  if (!data) return { ok: false, error: "Ruxsat yo'q yoki xonadon topilmadi" };
+  refresh();
+  return { ok: true, count: Number(data) };
+}

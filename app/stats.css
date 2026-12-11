@@ -1,0 +1,26 @@
+/* Quruvchi statistikasi */
+.st-filter { display: flex; gap: 8px; flex-wrap: wrap; }
+.st-filter .shx-tag { text-decoration: none; color: var(--ink); }
+.st-filter .shx-tag[aria-pressed='true'] { color: #FFFFFF; }
+.st-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.st-tile { padding: 16px; display: flex; flex-direction: column; gap: 4px; }
+.st-tile b { font-family: var(--font-display); font-size: 34px; line-height: 1.1; color: var(--ink); font-weight: 600; }
+.st-tile .muted { font-size: 13px; }
+.st-chart { margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.st-plot { position: relative; height: 180px; margin-left: 32px; }
+.st-grid { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; pointer-events: none; }
+.st-grid div { border-top: 1px solid var(--line); height: 0; position: relative; }
+.st-grid div:last-child { border-top-color: var(--line-strong); }
+.st-grid span { position: absolute; right: calc(100% + 8px); top: -8px; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.st-bars { position: absolute; inset: 0; display: flex; align-items: flex-end; gap: 2px; }
+.st-col { flex: 1; height: 100%; display: flex; align-items: flex-end; position: relative; outline: none; cursor: default; }
+.st-col i { display: block; width: 100%; max-width: 22px; margin: 0 auto; background: var(--lapis); border-radius: 4px 4px 0 0; min-height: 2px; }
+.st-col i.zero { background: var(--line-strong); }
+.st-col:hover i, .st-col:focus-visible i { background: var(--lapis-dark); }
+.st-col:hover::after, .st-col:focus-visible::after {
+  content: attr(data-tip); position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%);
+  background: var(--ink); color: #FFFFFF; font-size: 12px; padding: 5px 8px; border-radius: 6px; white-space: nowrap; z-index: 2; pointer-events: none;
+}
+.st-col:first-child:hover::after, .st-col:first-child:focus-visible::after, .st-col:nth-child(2):hover::after { left: 0; transform: none; }
+.st-col:last-child:hover::after, .st-col:last-child:focus-visible::after, .st-col:nth-last-child(2):hover::after { left: auto; right: 0; transform: none; }
+.st-x { display: flex; justify-content: space-between; margin-left: 32px; font-size: 11px; color: var(--muted); }

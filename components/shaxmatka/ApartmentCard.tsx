@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import LeadForm from '@/components/LeadForm';
 import FavoriteButton from '@/components/FavoriteButton';
@@ -12,6 +12,7 @@ import {
   type Apartment, type Block, type FloorPlan,
 } from '@/lib/shaxmatka';
 import { statusText } from './FloorPlanSvg';
+import { trackView } from '@/components/ViewTracker';
 
 export type CardComplex = {
   id: string;
@@ -46,6 +47,7 @@ export default function ApartmentCard({ lang, complex, block, plan, apartment: a
   const [first, setFirst] = useState(firsts.includes(30) ? 30 : firsts[0]);
   const [term, setTerm] = useState(terms[terms.length - 1] ?? 0);
   const [lead, setLead] = useState(false);
+  useEffect(() => { trackView(complex.id, a.id); }, [complex.id, a.id]);
   const [copied, setCopied] = useState(false);
   const [zoom, setZoom] = useState(false);
   const cmp = useCompare();

@@ -33,6 +33,7 @@ export default async function DeveloperCabinet({ searchParams }: { searchParams:
   const notices = (
     <>
       {sp.saqlandi && <div className="success">{t('Saqlandi.')}</div>}
+      {sp.qoshildi && <div className="success">{t("Jamoaga qo'shildingiz. Endi kompaniya majmualari va arizalari shu yerda.")}</div>}
       {sp.ok === 'dolzarb' && <div className="success">{t("Rahmat! Xaridorlar endi ma'lumot bugun yangilanganini ko'radi.")}</div>}
       {sp.yuborildi && <div className="success">{t("Arizangiz yuborildi. Uykor siz bilan bog'lanib, kompaniyangizni tekshiradi.")}</div>}
       {sp.xato && <div className="error" role="alert">{tMsg(t, sp.xato)}</div>}
@@ -96,6 +97,10 @@ export default async function DeveloperCabinet({ searchParams }: { searchParams:
   const cids = (complexes || []).map((c) => c.id);
   const { data: stockRows } = cids.length ? await sb.from('complex_stock').select('complex_id, free, total, updated_at').in('complex_id', cids) : { data: [] };
   const stock = new Map((stockRows || []).map((s) => [s.complex_id as string, s as { free: number; total: number; updated_at: string | null }]));
+  const weekAgo = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Samarkand' }).format(new Date(Date.now() - 6 * 86_400_000));
+  const { data: viewRows } = cids.length ? await sb.from('complex_views').select('complex_id, page_views, apt_views').in('complex_id', cids).gte('day', weekAgo) : { data: [] };
+  const views7 = new Map<string, number>();
+  for (const v of viewRows || []) views7.set(v.complex_id as string, (views7.get(v.complex_id as string) ?? 0) + Number(v.page_views) + Number(v.apt_views));
   const ageDays = (iso: string | null | undefined) => (iso ? Math.max(0, Math.floor((Date.now() - Date.parse(iso)) / 86_400_000)) : null);
   const stale = (complexes || []).filter((c) => { const s = stock.get(c.id); const d = ageDays(s?.updated_at); return s && s.total > 0 && d != null && d > 7; });
   type LeadRow = { id: string; name: string; phone: string; kind: string; status: string; created_at: string; complex_id: string; apartment: { number: string; floor: number; rooms: number; area: number; block: { name: string } | null } | null };
@@ -113,7 +118,11 @@ export default async function DeveloperCabinet({ searchParams }: { searchParams:
         <Link href="/kabinet" style={{ textDecoration: 'none', fontSize: 14 }}>{t('← Kabinet')}</Link>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
           <h1 className="display" style={{ margin: 0, fontSize: 30 }}>{t('Quruvchi kabineti')}</h1>
-          <Link href="/kabinet/quruvchi/majmua/yangi" className="btn">{t('+ Yangi majmua')}</Link>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            <Link href="/kabinet/quruvchi/statistika" className="btn ghost">{t('Statistika')}</Link>
+            <Link href="/kabinet/quruvchi/jamoa" className="btn ghost">{t('Jamoa')}</Link>
+            <Link href="/kabinet/quruvchi/majmua/yangi" className="btn">{t('+ Yangi majmua')}</Link>
+          </div>
         </div>
         {notices}
         {stale.length > 0 && (
@@ -174,7 +183,7 @@ export default async function DeveloperCabinet({ searchParams }: { searchParams:
               <div key={c.id} className="card" style={{ padding: 16, display: 'flex', flexWrap: 'wrap', gap: '8px 16px', alignItems: 'center' }}>
                 <Link href={`/kabinet/quruvchi/majmua/${c.id}`} style={{ flex: '1 1 260px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4, textDecoration: 'none', color: 'var(--ink)' }}>
                   <strong>{c.name}</strong>
-                  <span className="muted" style={{ fontSize: 13 }}>{[c.district, `${som(c.price_m2)} ${t("so'm")}/m²`, t('Qurilish {n}%', { n: c.progress })].filter(Boolean).join(' · ')}</span>
+                  <span className="muted" style={{ fontSize: 13 }}>{[c.district, `${som(c.price_m2)} ${t("so'm")}/m²`, t('Qurilish {n}%', { n: c.progress }), c.published ? t("7 kunda {n} ko'rish", { n: views7.get(c.id) ?? 0 }) : ''].filter(Boolean).join(' · ')}</span>
                   {s && s.total > 0 && (
                     <span style={{ fontSize: 13 }}>
                       {t('{f} / {n} ta xonadon sotuvda', { f: s.free, n: s.total })} · <span style={{ color: d != null && d > 7 ? 'var(--danger)' : 'var(--muted)' }}>{d === 0 ? t('Bugun yangilangan') : t('{n} kun oldin yangilangan', { n: d ?? 0 })}</span>

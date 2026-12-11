@@ -8,7 +8,7 @@ import {
   autoLayout, autoRooms, bbox, centroid, COMPASS, COMPASS_UZ, polyArea, round1, round2, STATUS_COLOR, STATUS_INK, windowLabels,
   type Apartment, type AptStatus, type Block, type FloorPlan, type Pt, type Shaxmatka, type UnitDef,
 } from '@/lib/shaxmatka';
-import { deleteBlock, deletePlan, importShaxmatka, loadShaxmatka, saveBlock, savePlan, updateApartments } from '@/lib/shaxmatka-actions';
+import { deleteBlock, deletePlan, importShaxmatka, loadShaxmatka, saveBlock, savePlan, scalePrices, updateApartments } from '@/lib/shaxmatka-actions';
 import { parseImport, type ImportRow } from '@/lib/shaxmatka';
 import FacadeView from './FacadeView';
 import { statusText } from './FloorPlanSvg';
@@ -699,6 +699,7 @@ function ChessGrid({ t, block, apartments, priceM2, onChanged, flash }: {
   const [local, setLocal] = useState(apartments);
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [price, setPrice] = useState('');
+  const [pct, setPct] = useState('');
   const [saving, setSaving] = useState(false);
   useEffect(() => setLocal(apartments), [apartments]);
 
@@ -737,6 +738,23 @@ function ChessGrid({ t, block, apartments, priceM2, onChanged, flash }: {
     flash(true, t('Narx saqlandi: {n} ta xonadon', { n: r.count }));
   }
 
+  async function applyPct() {
+    const p = Number(pct.replace('%', '').replace(',', '.').trim());
+    if (!Number.isFinite(p) || p === 0 || Math.abs(p) > 50) return flash(false, t('Foizni -50 dan 50 gacha yozing, masalan 3 yoki -2'));
+    const target = picked.size ? local.filter((a) => picked.has(a.id)) : local.filter((a) => a.status === 'sotuvda');
+    if (!target.length) return flash(false, t("Bu blokda sotuvdagi xonadon yo'q"));
+    const sign = `${p > 0 ? '+' : ''}${String(p).replace('.', ',')}%`;
+    if (!window.confirm(t("{n} ta xonadon narxi {p} ga o'zgaradi va 10 000 so'mgacha yaxlitlanadi. Davom etamizmi?", { n: target.length, p: sign }))) return;
+    setSaving(true);
+    const r = await scalePrices(target.map((a) => a.id), p);
+    setSaving(false);
+    if (!r.ok) return flash(false, r.error);
+    setPicked(new Set());
+    setPct('');
+    await onChanged();
+    flash(true, t('Narx {p} ga o\'zgardi: {n} ta xonadon', { p: sign, n: r.count }));
+  }
+
   return (
     <section className="card section">
       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap', alignItems: 'baseline' }}>
@@ -761,6 +779,22 @@ function ChessGrid({ t, block, apartments, priceM2, onChanged, flash }: {
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
           <input className="input" style={{ maxWidth: 240 }} inputMode="decimal" placeholder={t("mln so'm, masalan 640")} value={price} onChange={(e) => setPrice(e.target.value)} aria-label={t('Narx')} />
           <button type="button" className="btn small" disabled={!picked.size || saving} onClick={applyPrice}>{t('{n} ta xonadonga qo\'llash', { n: picked.size })}</button>
+        </div>
+      )}
+      {brush === 'narx' && (
+        <div className="shx-pct">
+          <label htmlFor={`pct-${block.id}`} style={{ fontWeight: 600, fontSize: 14 }}>{t('Narxni foizga o\'zgartirish')}</label>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+            {[1, 3, 5].map((v) => (
+              <button key={v} type="button" className="shx-tag" aria-pressed={pct === String(v)} onClick={() => setPct(String(v))}>+{v}%</button>
+            ))}
+            <input id={`pct-${block.id}`} className="input" style={{ maxWidth: 120 }} inputMode="decimal" placeholder={t('masalan 3 yoki -2')} value={pct} onChange={(e) => setPct(e.target.value)} />
+            <span>%</span>
+            <button type="button" className="btn small" disabled={!pct.trim() || saving} onClick={applyPct}>
+              {picked.size ? t('{n} ta tanlanganga qo\'llash', { n: picked.size }) : t('Barcha sotuvdagilarga qo\'llash ({n})', { n: counts.sotuvda })}
+            </button>
+          </div>
+          <span className="muted" style={{ fontSize: 12 }}>{t("Xonadon tanlanmasa, shu blokdagi barcha sotuvdagi xonadonlarga qo'llanadi. Bron va sotilganlar o'zgarmaydi. Kamaytirish uchun minus bilan yozing.")}</span>
         </div>
       )}
       <div className="shx-chess">

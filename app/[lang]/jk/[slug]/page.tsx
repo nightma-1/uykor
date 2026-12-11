@@ -8,6 +8,7 @@ import LeadForm from '@/components/LeadForm';
 import FavoriteButton from '@/components/FavoriteButton';
 import MiniMap from '@/components/MiniMap';
 import PhoneReveal from '@/components/PhoneReveal';
+import ViewTracker from '@/components/ViewTracker';
 import { getComplex } from '@/lib/data';
 import { getShaxmatka } from '@/lib/shaxmatka-data';
 import Shaxmatka from '@/components/shaxmatka/Shaxmatka';
@@ -76,6 +77,7 @@ export default async function JkPage({ params }: Params) {
     <>
       {c.is_sample && <div className="sample-banner">{t("Sinov versiyasi: bu sahifadagi ma'lumotlar namuna.")}</div>}
       <Header lang={lang} active="novostroyka" />
+      <ViewTracker complexId={c.id} />
       <div className="wrap" style={{ paddingTop: 20, paddingBottom: 48, display: 'flex', flexDirection: 'column', gap: 20 }}>
         <nav aria-label={t("Yo'l")} className="muted" style={{ fontSize: 13, display: 'flex', gap: 6, flexWrap: 'wrap' }}>
           <Link href={lp(lang, '/')} style={{ textDecoration: 'none' }}>{t('Novostroykalar')}</Link><span aria-hidden="true">/</span>
