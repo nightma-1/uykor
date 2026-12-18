@@ -9,11 +9,11 @@ type Entry = { path: string; lastModified?: string; changeFrequency: 'daily' | '
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const sb = publicClient();
   const [{ data: cx }, { data: devs }, { data: ls }, { data: ms }, { data: apts }] = await Promise.all([
-    sb.from('complexes').select('slug, created_at').eq('published', true),
-    sb.from('developers').select('slug, created_at'),
+    sb.from('complexes').select('slug, created_at').eq('published', true).eq('is_sample', false),
+    sb.from('developers').select('slug, created_at').eq('is_sample', false),
     sb.from('listings').select('id, updated_at').eq('status', 'faol').limit(5000),
     sb.from('masters').select('id, updated_at').eq('status', 'faol').limit(5000),
-    sb.from('apartments').select('id, updated_at, complex:complexes!inner(slug, published)').eq('status', 'sotuvda').eq('complex.published', true).limit(5000),
+    sb.from('apartments').select('id, updated_at, complex:complexes!inner(slug, published, is_sample)').eq('status', 'sotuvda').eq('complex.published', true).eq('complex.is_sample', false).limit(5000),
   ]);
   const entries: Entry[] = [
     { path: '/', changeFrequency: 'daily', priority: 1 },

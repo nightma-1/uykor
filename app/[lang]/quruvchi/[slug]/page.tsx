@@ -17,7 +17,11 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params;
   const t = T(lang);
   const data = await getDeveloper(slug);
-  return { title: data ? t('{name}: quruvchi reytingi', { name: data.developer.name }) : t('Topilmadi'), alternates: alternates(lang, `/quruvchi/${slug}`) };
+  return {
+    title: data ? t('{name}: quruvchi reytingi', { name: data.developer.name }) : t('Topilmadi'),
+    alternates: alternates(lang, `/quruvchi/${slug}`),
+    robots: data?.developer.is_sample ? { index: false } : undefined,
+  };
 }
 
 export default async function DeveloperPage({ params }: Params) {

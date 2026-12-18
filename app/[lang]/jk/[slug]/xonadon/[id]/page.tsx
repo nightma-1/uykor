@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
       n: a.number, price: mln(aptPrice(a, d.complex.price_m2), 1), months: d.complex.installment_months,
     }),
     alternates: alternates(lang, `/jk/${slug}/xonadon/${id}`),
-    robots: a.status === 'sotilgan' || a.status === 'yopiq' ? { index: false } : undefined,
+    robots: a.status === 'sotilgan' || a.status === 'yopiq' || d.complex.is_sample ? { index: false } : undefined,
   };
 }
 

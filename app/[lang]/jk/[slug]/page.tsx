@@ -31,6 +31,8 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     title: c.name,
     description: t("{name}, {district}: {price} mln so'm/m², {months} oygacha bo'lib to'lash.", { name: c.name, district: c.district, price: mln(c.price_m2, 1), months: c.installment_months }),
     alternates: alternates(lang, `/jk/${slug}`),
+    // Namuna (sinov) majmualar qidiruvga chiqmaydi.
+    robots: c.is_sample ? { index: false } : undefined,
   };
 }
 
