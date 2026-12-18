@@ -67,4 +67,11 @@ export const RU6: Record<string, string> = {
   "Barcha sotuvdagilarga qo'llash ({n})": 'Применить ко всем в продаже ({n})',
   "Xonadon tanlanmasa, shu blokdagi barcha sotuvdagi xonadonlarga qo'llanadi. Bron va sotilganlar o'zgarmaydi. Kamaytirish uchun minus bilan yozing.": 'Если квартиры не выбраны, изменение применится ко всем квартирам блока в продаже. Бронь и проданные не меняются. Для снижения укажите минус.',
   "Xonadon tanlanmagan": 'Квартиры не выбраны',
+  'Ommabop qidiruvlar': 'Популярные запросы',
+  'Samarqanddagi novostroykalar': 'Новостройки Самарканда',
+  '1 xonali kvartira': '1-комнатные квартиры',
+  '2 xonali kvartira': '2-комнатные квартиры',
+  '3 xonali kvartira': '3-комнатные квартиры',
+  "Bo'lib to'lashga kvartira": 'Квартиры в рассрочку',
+  "800 mln so'mgacha": 'До 800 млн сум',
 };

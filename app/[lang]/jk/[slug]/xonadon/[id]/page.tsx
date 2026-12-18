@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
+import JsonLd from '@/components/JsonLd';
+import { abs, breadcrumbLd } from '@/lib/seo';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import ApartmentView from '@/components/shaxmatka/ApartmentView';
@@ -46,6 +48,21 @@ export default async function ApartmentPage({ params }: Params) {
     <>
       {c.is_sample && <div className="sample-banner">{t("Sinov versiyasi: bu sahifadagi ma'lumotlar namuna.")}</div>}
       <Header lang={lang} active="novostroyka" />
+      {!c.is_sample && (
+        <JsonLd data={[
+          breadcrumbLd(lang, [{ name: t('Novostroykalar'), path: '/' }, { name: c.name, path: `/jk/${c.slug}` }, { name: t('Xonadon № {n}', { n: a.number }) }]),
+          {
+            '@context': 'https://schema.org', '@type': 'Offer', url: abs(lang, `/jk/${c.slug}/xonadon/${a.id}`),
+            price: aptPrice(a, c.price_m2), priceCurrency: 'UZS',
+            availability: a.status === 'sotuvda' ? 'https://schema.org/InStock' : a.status === 'bron' ? 'https://schema.org/LimitedAvailability' : 'https://schema.org/SoldOut',
+            itemOffered: {
+              '@type': 'Apartment', name: `${c.name}, № ${a.number}`, numberOfRooms: a.rooms, floorLevel: String(a.floor),
+              floorSize: { '@type': 'QuantitativeValue', value: Number(a.area), unitCode: 'MTK' },
+              address: { '@type': 'PostalAddress', addressLocality: t(c.city), streetAddress: c.address || undefined, addressCountry: 'UZ' },
+            },
+          },
+        ]} />
+      )}
       <main className="wrap" style={{ paddingTop: 20, paddingBottom: 48, display: 'flex', flexDirection: 'column', gap: 20 }}>
         <nav aria-label={t("Yo'l")} className="muted" style={{ fontSize: 13, display: 'flex', gap: 6, flexWrap: 'wrap' }}>
           <Link href={lp(lang, '/')} style={{ textDecoration: 'none' }}>{t('Novostroykalar')}</Link><span aria-hidden="true">/</span>

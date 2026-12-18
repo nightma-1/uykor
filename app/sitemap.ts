@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { publicClient } from '@/lib/supabase';
 import { SITE } from '@/lib/i18n';
+import { COLLECTIONS, collectionPath, getSeoApartments } from '@/lib/seo';
 
 export const revalidate = 3600;
 
@@ -15,6 +16,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     sb.from('masters').select('id, updated_at').eq('status', 'faol').limit(5000),
     sb.from('apartments').select('id, updated_at, complex:complexes!inner(slug, published, is_sample)').eq('status', 'sotuvda').eq('complex.published', true).eq('complex.is_sample', false).limit(5000),
   ]);
+  const seoApts = await getSeoApartments();
+  const seo = COLLECTIONS.filter((c) => seoApts.some(c.filter)).map((c) => ({ path: collectionPath(c.slug), changeFrequency: 'daily' as const, priority: c.slug ? 0.8 : 0.9 }));
   const entries: Entry[] = [
     { path: '/', changeFrequency: 'daily', priority: 1 },
     { path: '/ijara', changeFrequency: 'daily', priority: 0.8 },
@@ -23,6 +26,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: '/ustalar', changeFrequency: 'daily', priority: 0.8 },
     { path: '/quruvchilar', changeFrequency: 'weekly', priority: 0.7 },
     { path: '/quruvchilarga', changeFrequency: 'monthly', priority: 0.5 },
+    ...seo,
     ...(cx || []).map((c) => ({ path: `/jk/${c.slug}`, lastModified: c.created_at, changeFrequency: 'weekly' as const, priority: 0.9 })),
     ...(devs || []).map((d) => ({ path: `/quruvchi/${d.slug}`, lastModified: d.created_at, changeFrequency: 'monthly' as const, priority: 0.6 })),
     ...(ls || []).map((l) => ({ path: `/elon/${l.id}`, lastModified: l.updated_at, changeFrequency: 'weekly' as const, priority: 0.6 })),

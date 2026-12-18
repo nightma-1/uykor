@@ -20,6 +20,14 @@ export default function Footer({ lang }: { lang: Lang }) {
           <Link href={l('/quruvchilar')}>{t('Quruvchilar reytingi')}</Link>
           <Link href={l('/quruvchilarga')}>{t('Quruvchilar uchun')}</Link>
         </div>
+        <nav aria-label={t('Ommabop qidiruvlar')} style={{ display: 'flex', gap: 14, flexWrap: 'wrap', fontSize: 13, width: '100%' }}>
+          <Link href={l('/samarqand')}>{t('Samarqanddagi novostroykalar')}</Link>
+          <Link href={l('/samarqand/1-xonali')}>{t('1 xonali kvartira')}</Link>
+          <Link href={l('/samarqand/2-xonali')}>{t('2 xonali kvartira')}</Link>
+          <Link href={l('/samarqand/3-xonali')}>{t('3 xonali kvartira')}</Link>
+          <Link href={l('/samarqand/bolib-tolash')}>{t("Bo'lib to'lashga kvartira")}</Link>
+          <Link href={l('/samarqand/800-mln-gacha')}>{t("800 mln so'mgacha")}</Link>
+        </nav>
       </div>
     </footer>
   );

@@ -9,6 +9,8 @@ import FavoriteButton from '@/components/FavoriteButton';
 import MiniMap from '@/components/MiniMap';
 import PhoneReveal from '@/components/PhoneReveal';
 import ViewTracker from '@/components/ViewTracker';
+import JsonLd from '@/components/JsonLd';
+import { abs, breadcrumbLd } from '@/lib/seo';
 import { getComplex } from '@/lib/data';
 import { getShaxmatka } from '@/lib/shaxmatka-data';
 import Shaxmatka from '@/components/shaxmatka/Shaxmatka';
@@ -80,10 +82,22 @@ export default async function JkPage({ params }: Params) {
       {c.is_sample && <div className="sample-banner">{t("Sinov versiyasi: bu sahifadagi ma'lumotlar namuna.")}</div>}
       <Header lang={lang} active="novostroyka" />
       <ViewTracker complexId={c.id} />
+      {!c.is_sample && (
+        <JsonLd data={[
+          breadcrumbLd(lang, [{ name: t('Novostroykalar'), path: '/' }, { name: t(c.city), path: '/samarqand' }, { name: c.name }]),
+          {
+            '@context': 'https://schema.org', '@type': 'ApartmentComplex', name: c.name, url: abs(lang, `/jk/${c.slug}`),
+            ...(c.cover_url ? { image: c.cover_url } : {}),
+            description: (lang === 'ru' && c.description_ru) || c.description || undefined,
+            address: { '@type': 'PostalAddress', addressLocality: t(c.city), streetAddress: c.address || undefined, addressCountry: 'UZ' },
+            ...(c.lat && c.lng ? { geo: { '@type': 'GeoCoordinates', latitude: c.lat, longitude: c.lng } } : {}),
+          },
+        ]} />
+      )}
       <div className="wrap" style={{ paddingTop: 20, paddingBottom: 48, display: 'flex', flexDirection: 'column', gap: 20 }}>
         <nav aria-label={t("Yo'l")} className="muted" style={{ fontSize: 13, display: 'flex', gap: 6, flexWrap: 'wrap' }}>
           <Link href={lp(lang, '/')} style={{ textDecoration: 'none' }}>{t('Novostroykalar')}</Link><span aria-hidden="true">/</span>
-          <span>{t(c.city)}</span><span aria-hidden="true">/</span><span style={{ color: 'var(--ink)' }}>{c.name}</span>
+          <Link href={lp(lang, '/samarqand')} style={{ textDecoration: 'none' }}>{t(c.city)}</Link><span aria-hidden="true">/</span><span style={{ color: 'var(--ink)' }}>{c.name}</span>
         </nav>
 
         <Gallery

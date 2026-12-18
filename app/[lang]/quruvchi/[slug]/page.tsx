@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
+import JsonLd from '@/components/JsonLd';
+import { abs } from '@/lib/seo';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import { getDeveloper } from '@/lib/data';
@@ -45,6 +47,14 @@ export default async function DeveloperPage({ params }: Params) {
 
   return (
     <>
+      {!d.is_sample && (
+        <JsonLd data={{
+          '@context': 'https://schema.org', '@type': 'Organization', name: d.name, url: abs(lang, `/quruvchi/${d.slug}`),
+          ...(d.founded_year ? { foundingDate: String(d.founded_year) } : {}),
+          ...(description ? { description } : {}),
+          address: { '@type': 'PostalAddress', addressLocality: t(d.city), addressCountry: 'UZ' },
+        }} />
+      )}
       {d.is_sample && <div className="sample-banner">{t("Sinov versiyasi: bu sahifadagi ma'lumotlar namuna.")}</div>}
       <Header lang={lang} active="quruvchilar" />
       <div className="wrap" style={{ paddingTop: 20, paddingBottom: 56, display: 'flex', flexDirection: 'column', gap: 22 }}>
