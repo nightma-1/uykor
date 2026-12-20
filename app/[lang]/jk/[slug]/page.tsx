@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import Header from '@/components/Header';
@@ -47,7 +48,10 @@ function Gallery({ name, photos, empty, countLabel }: { name: string; photos: { 
     <div className={`gallery${shown.length < 5 ? ' single' : ''}`}>
       {(shown.length < 5 ? shown.slice(0, 1) : shown).map((p, i) => (
         <div key={p.id} style={{ position: 'relative' }}>
-          <img src={p.url} alt={p.caption || name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+          <Image
+            src={p.url} alt={p.caption || name} fill priority={i === 0} fetchPriority={i === 0 ? 'high' : 'auto'}
+            sizes={i === 0 ? '(max-width: 700px) 100vw, 680px' : '340px'} style={{ objectFit: 'cover' }}
+          />
           {i === 0 && photos.length > 1 && (
             <span className="chip gray" style={{ position: 'absolute', right: 10, bottom: 10 }}>{countLabel}</span>
           )}
@@ -94,7 +98,7 @@ export default async function JkPage({ params }: Params) {
           },
         ]} />
       )}
-      <div className="wrap" style={{ paddingTop: 20, paddingBottom: 48, display: 'flex', flexDirection: 'column', gap: 20 }}>
+      <main className="wrap" style={{ paddingTop: 20, paddingBottom: 48, display: 'flex', flexDirection: 'column', gap: 20 }}>
         <nav aria-label={t("Yo'l")} className="muted" style={{ fontSize: 13, display: 'flex', gap: 6, flexWrap: 'wrap' }}>
           <Link href={lp(lang, '/')} style={{ textDecoration: 'none' }}>{t('Novostroykalar')}</Link><span aria-hidden="true">/</span>
           <Link href={lp(lang, '/samarqand')} style={{ textDecoration: 'none' }}>{t(c.city)}</Link><span aria-hidden="true">/</span><span style={{ color: 'var(--ink)' }}>{c.name}</span>
@@ -248,7 +252,7 @@ export default async function JkPage({ params }: Params) {
             <MiniMap lat={c.lat} lng={c.lng} label={c.name} lang={lang} />
           </aside>
         </div>
-      </div>
+      </main>
       <div className="jk-bar" role="region" aria-label={t("Bog'lanish")}>
         <div className="num"><span className="muted">{t('Narxi')}</span><b>{t("{n} mln so'mdan", { n: mln(from) })}</b></div>
         {hasShx && <a href="#xonadonlar" className="btn ghost">{t('Xonadonlar')}</a>}

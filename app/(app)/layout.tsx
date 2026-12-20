@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import '../globals.css';
-import Fonts from '@/components/Fonts';
+import { fontClass } from '@/components/Fonts';
 import PwaSetup from '@/components/PwaSetup';
 import { getLang } from '@/lib/i18n-server';
 import { SITE, T } from '@/lib/i18n';
@@ -21,8 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const lang = await getLang();
   return (
-    <html lang={lang}>
-      <head><Fonts /></head>
+    <html lang={lang} className={fontClass}>
       <body>{children}<PwaSetup lang={lang} offer={false} /></body>
     </html>
   );

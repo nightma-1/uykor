@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { notFound } from 'next/navigation';
 import '../globals.css';
 import { isLang, LANGS, SITE, T, alternates } from '@/lib/i18n';
-import Fonts from '@/components/Fonts';
+import { fontClass } from '@/components/Fonts';
 import PwaSetup from '@/components/PwaSetup';
 
 export const viewport: Viewport = { themeColor: '#2346A0', width: 'device-width', initialScale: 1 };
@@ -30,8 +30,7 @@ export default async function LangLayout({ children, params }: { children: React
   const { lang } = await params;
   if (!isLang(lang)) notFound();
   return (
-    <html lang={lang}>
-      <head><Fonts /></head>
+    <html lang={lang} className={fontClass}>
       <body>{children}<PwaSetup lang={lang} /></body>
     </html>
   );

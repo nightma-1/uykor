@@ -18,8 +18,8 @@
   --gray-bg: #EEF0F4;
   --gray-ink: #3D4657;
   --danger: #B42318;
-  --font-body: 'Onest', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-display: 'Unbounded', 'Onest', system-ui, sans-serif;
+  --font-body: var(--f-onest), 'Onest', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: var(--f-unbounded), 'Unbounded', var(--f-onest), system-ui, sans-serif;
 }
 
 * { box-sizing: border-box; }

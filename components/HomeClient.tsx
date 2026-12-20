@@ -186,7 +186,7 @@ export default function HomeClient({ lang, complexes }: { lang: Lang; complexes:
               <article key={c.id} className={`card jk-card${on ? ' on' : ''}`} onClick={() => setSelected(c.id)}>
                 <FavoriteButton lang={lang} type="majmua" id={c.id} />
                 <div className="jk-thumb">
-                  {c.cover_url ? <img src={c.cover_url} alt="" /> : <BuildingArt />}
+                  {c.cover_url ? <img src={c.cover_url} alt="" loading="lazy" decoding="async" /> : <BuildingArt />}
                 </div>
                 <div style={{ flex: '1 1 auto', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 6 }}>
                   <h2 style={{ margin: 0, fontSize: 17, lineHeight: 1.25 }}>
