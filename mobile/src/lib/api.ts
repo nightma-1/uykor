@@ -142,3 +142,19 @@ export const CATEGORIES: Record<string, string> = {
   tom: 'Tom yopish',
   tozalash: 'Uy tozalash',
 };
+
+export type AptStatus = 'sotuvda' | 'bron' | 'sotilgan' | 'yopiq';
+export type Apt = { id: string; block_id: string | null; floor: number; number: string; rooms: number; area: number; status: AptStatus; price: number | null; ord: number };
+export type AptBlock = { id: string; name: string; sort: number };
+
+/** Shaxmatka: bloklar va xonadonlar (saytdagi bilan bir xil ma'lumot). */
+export async function getShaxmatka(complexId: string): Promise<{ blocks: AptBlock[]; apartments: Apt[] }> {
+  const [{ data: blocks }, { data: apts }] = await Promise.all([
+    sb.from('complex_blocks').select('id, name, sort').eq('complex_id', complexId).order('sort'),
+    sb.from('apartments').select('id, block_id, floor, number, rooms, area, status, price, ord').eq('complex_id', complexId).limit(5000),
+  ]);
+  return {
+    blocks: (blocks || []) as AptBlock[],
+    apartments: ((apts || []) as Apt[]).map((a) => ({ ...a, area: Number(a.area), price: a.price == null ? null : Number(a.price) })),
+  };
+}

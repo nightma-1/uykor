@@ -1,6 +1,7 @@
 import { Image } from 'expo-image';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { Pressable, Share, ScrollView, View } from 'react-native';
+import AptGrid from '@/components/AptGrid';
 import Calculator from '@/components/Calculator';
 import FavButton from '@/components/FavButton';
 import Gallery from '@/components/Gallery';
@@ -66,6 +67,8 @@ export default function ComplexScreen() {
             <Txt size={24} weight="bold">{t("{n} mln so'mdan", { n: mln(minPrice(c)) })}</Txt>
             <LeadForm complexId={c.id} />
           </Card>
+
+          <AptGrid complexId={c.id} priceM2={c.price_m2} />
 
           {loc(c, 'description', lang) ? <Txt>{loc(c, 'description', lang)}</Txt> : null}
 

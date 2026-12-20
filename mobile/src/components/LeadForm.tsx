@@ -7,7 +7,7 @@ import { C } from '@/lib/theme';
 import { Btn, Field, Notice, Txt } from './ui';
 
 /** "Book a viewing" / "Request a call": goes straight to the developer. */
-export default function LeadForm({ complexId }: { complexId: string }) {
+export default function LeadForm({ complexId, apartmentId }: { complexId: string; apartmentId?: string }) {
   const { t } = useLang();
   const { profile } = useAuth();
   const [name, setName] = useState(() => profile?.full_name || '');
@@ -21,7 +21,7 @@ export default function LeadForm({ complexId }: { complexId: string }) {
     if (digits.length < 9) { setErr(t("Telefon raqamni to'liq yozing, masalan +998 90 123 45 67.")); return; }
     setErr('');
     setState('sending');
-    const { error } = await sb.from('leads').insert({ complex_id: complexId, name: name.trim().slice(0, 80), phone: phone.trim().slice(0, 20), kind });
+    const { error } = await sb.from('leads').insert({ complex_id: complexId, apartment_id: apartmentId ?? null, name: name.trim().slice(0, 80), phone: phone.trim().slice(0, 20), kind });
     if (error) { setState('idle'); setErr(t("Ariza yuborilmadi. Internetni tekshirib, qayta urinib ko'ring.")); return; }
     setState('done');
   }

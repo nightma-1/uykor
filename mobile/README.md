@@ -11,5 +11,5 @@ npx eslint src
 
 Do'konlarga chiqarish bo'yicha to'liq qo'llanma: **docs/QOLLANMA.md**
 
-Rasmlar (`assets/`: icon, splash, favicon, android-icon-*) va skrinshotlar kod bilan birga
-saqlanmagan — ular alohida zip ichida. Ularni `mobile/assets/` papkasiga qo'ying.
+`assets/` dagi ikonkalar sayt logotipidan (public/icon.svg) yaratilgan, ilova yig'ilishi uchun yetarli.
+Dizayner tayyorlagan versiyalar bo'lsa, shu nomlar bilan almashtiring. Do'kon skrinshotlari alohida.
